@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🥁 Drum Kit</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        h1 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 50px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .drum-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 900px;
+        }
+
+        .drum-button {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border: 4px solid #333;
+            border-radius: 10px;
+            font-size: 3rem;
+            font-weight: bold;
+            color: #764ba2;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .drum-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        .drum-button:active,
+        .drum-button.playing {
+            transform: scale(0.95);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            background: #f0f0f0;
+        }
+
+        .instructions {
+            color: white;
+            margin-top: 40px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .drum-button {
+                width: 100px;
+                height: 100px;
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>🥁 Drum Kit</h1>
+    
+    <div class="drum-container">
+        <button class="drum-button" data-key="w">W</button>
+        <button class="drum-button" data-key="a">A</button>
+        <button class="drum-button" data-key="s">S</button>
+        <button class="drum-button" data-key="d">D</button>
+        <button class="drum-button" data-key="j">J</button>
+        <button class="drum-button" data-key="k">K</button>
+        <button class="drum-button" data-key="l">L</button>
+    </div>
+
+    <div class="instructions">
+        <p>Click the buttons or press W, A, S, D, J, K, L keys!</p>
+    </div>
+
+    <script>
+        // Audio context for generating sounds
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Sound frequencies for each drum
+        const drumSounds = {
+            w: { freq: 200, type: 'sine' },      // Bass drum
+            a: { freq: 300, type: 'triangle' },  // Tom 1
+            s: { freq: 400, type: 'triangle' },  // Tom 2
+            d: { freq: 500, type: 'triangle' },  // Tom 3
+            j: { freq: 800, type: 'square' },    // Snare
+            k: { freq: 1200, type: 'square' },   // Hi-hat
+            l: { freq: 1600, type: 'sine' }      // Crash
+        };
+
+        // Function to play sound using Web Audio API
+        function playSound(key) {
+            const sound = drumSounds[key];
+            if (!sound) return;
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.value = sound.freq;
+            oscillator.type = sound.type;
+
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        // Function to add animation effect
+        function animateButton(button) {
+            button.classList.add('playing');
+            setTimeout(() => {
+                button.classList.remove('playing');
+            }, 100);
+        }
+
+        // Function to handle drum hit
+        function handleDrumHit(key) {
+            switch(key) {
+                case 'w':
+                case 'a':
+                case 's':
+                case 'd':
+                case 'j':
+                case 'k':
+                case 'l':
+                    playSound(key);
+                    const button = document.querySelector(`[data-key="${key}"]`);
+                    if (button) animateButton(button);
+                    break;
+                default:
+                    console.log('Key not mapped to any drum');
+            }
+        }
+
+        // Add click event listeners to all drum buttons
+        document.querySelectorAll('.drum-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const key = this.getAttribute('data-key');
+                handleDrumHit(key);
+            });
+        });
+
+        // Add keypress event listener
+        document.addEventListener('keypress', function(event) {
+            const key = event.key.toLowerCase();
+            handleDrumHit(key);
+        });
+    </script>
+</body>
+</html>
